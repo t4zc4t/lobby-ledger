@@ -1,0 +1,60 @@
+name: Matches
+
+# Only the match feed, between the full updates. Each pass asks Liquipedia what
+# changed and only reads a title again when its events moved or a match is live, then hands the
+# file straight to the live feed: every 2 minutes while a tracked match is on, every 10 otherwise.
+# GitHub skips a lot of scheduled slots, so one run keeps refreshing for most of six hours and
+# any slot that does fire starts the next stretch. These commits skip the site build.
+on:
+  schedule:
+    - cron: "7 */2 * * *"
+    - cron: "37 1-23/2 * * *"
+  workflow_dispatch:
+
+env:
+  CRAWLER_AGENT: ${{ secrets.CRAWLER_AGENT }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: matches
+  cancel-in-progress: false
+
+jobs:
+  matches:
+    runs-on: ubuntu-latest
+    if: vars.READER_ON == 'true'
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ secrets.DATA_REPO }}
+          token: ${{ secrets.DATA_TOKEN }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install packages
+        run: pip install pillow==13.0.0 beautifulsoup4==4.15.0
+      - name: Refresh the match feed
+        env:
+          LP_TRIES: "2"
+          PANDASCORE_TOKEN: ${{ secrets.PANDASCORE_TOKEN }}
+          FEED_PUSH_URL: ${{ secrets.FEED_PUSH_URL }}
+          FEED_PUSH_KEY: ${{ secrets.FEED_PUSH_KEY }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          stop=$(( $(date +%s) + 320 * 60 ))
+          while [ "$(date +%s)" -lt "$stop" ]; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            set +e
+            python pipeline/update.py --matches
+            rc=$?
+            set -e
+            python pipeline/relay.py matches || true
+            pipeline/push.sh "Match update [skip ci]" site/data/matches.json site/data/panda-teams.json site/data/changes.json || true
+            # 3: Liquipedia is turning this runner away, the next slot gets a new one
+            [ "$rc" = 3 ] && exit 0
+            if python pipeline/relay.py busy; then sleep 120; else sleep 600; fi
+          done
