@@ -2,7 +2,8 @@ name: Matches
 
 # Only the match feed, between the full updates. Each pass asks Liquipedia what
 # changed and only reads a title again when its events moved or a match is live, then hands the
-# file straight to the live feed: every 2 minutes while a tracked match is on, every 10 otherwise.
+# file straight to the live feed. While a tracked match is on, the edits to its page are followed
+# between passes, so a new score goes out in seconds; otherwise the next pass is 10 minutes on.
 # GitHub skips a lot of scheduled slots, so one run keeps refreshing for most of six hours and
 # any slot that does fire starts the next stretch. These commits skip the site build.
 on:
@@ -56,5 +57,11 @@ jobs:
             pipeline/push.sh "Match update [skip ci]" site/data/matches.json site/data/panda-teams.json site/data/changes.json || true
             # 3: Liquipedia is turning this runner away, the next slot gets a new one
             [ "$rc" = 3 ] && exit 0
-            if python pipeline/relay.py busy; then sleep 120; else sleep 600; fi
+            if python pipeline/relay.py busy; then
+              # follows the live matches until the next full pass
+              python pipeline/watch.py 480 || sleep 120
+              pipeline/push.sh "Match update [skip ci]" site/data/matches.json site/data/changes.json || true
+            else
+              sleep 600
+            fi
           done
