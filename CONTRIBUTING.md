@@ -113,7 +113,7 @@ Workflows
 - Matches: every two hours, keeps refreshing the match list for most of six hours, every 2 minutes while a tracked match is on.
 - Update: once a night with two backup slots, the full read of events, teams and players.
 - Careers: once a night, player results pages. Shares the Update queue.
-- Rankings: every three hours, official rankings.
+- Rankings: every three hours, official rankings, then the pages and pictures that show them. A build is only started when a picture changed.
 - Rules check: compares the shared part of this file with site-starter's copy.
 
 Secrets
@@ -131,3 +131,4 @@ Running it
 ## Decisions log
 
 - 2026-12-21: Made from site-starter to run the data jobs in the open while the data repo stays private.
+- 2026-12-22: Rankings also redraws pictures whose numbers changed, and Careers reads 120 pages a night, so nothing shown falls behind.

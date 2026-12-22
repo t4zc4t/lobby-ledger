@@ -38,7 +38,7 @@ jobs:
       - name: Install packages
         run: pip install pillow==13.0.0 beautifulsoup4==4.15.0
       - name: Read player results
-        run: python pipeline/careers.py "${{ inputs.pages || '60' }}"
+        run: python pipeline/careers.py "${{ inputs.pages || '120' }}"
       - name: Rebuild finishes
         run: python pipeline/ratings.py
       - name: Commit if anything changed

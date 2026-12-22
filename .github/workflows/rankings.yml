@@ -20,7 +20,7 @@ jobs:
   rankings:
     runs-on: ubuntu-latest
     if: vars.READER_ON == 'true'
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,18 +29,27 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
+      - name: Install packages
+        run: pip install pillow==13.0.0 beautifulsoup4==4.15.0
       - name: Read official rankings
         run: python pipeline/official.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      # the live feed shows them at once, so the saved copy waits for the next site build
       - name: Hand them to the live feed
         run: python pipeline/relay.py rankings || true
         env:
           FEED_PUSH_URL: ${{ secrets.FEED_PUSH_URL }}
           FEED_PUSH_KEY: ${{ secrets.FEED_PUSH_KEY }}
+      - name: Write the pages
+        run: python pipeline/pages.py
+      # the live feed already shows the rankings, so only a changed picture is worth a site build
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          pipeline/push.sh "Rankings update [skip ci]" site/data/rankings.json
+          mapfile -d '' changed < <(git ls-files -z -m -o -d --exclude-standard site | sort -zu)
+          if [ -n "$(git status --porcelain site/assets/cards)" ]; then
+            pipeline/push.sh "Picture update" "${changed[@]}"
+          else
+            pipeline/push.sh "Rankings update [skip ci]" site/data/rankings.json
+          fi
