@@ -56,7 +56,7 @@ jobs:
             python pipeline/relay.py matches || true
             pipeline/push.sh "Match update [skip ci]" site/data/matches.json site/data/panda-teams.json site/data/changes.json || true
             # 3: Liquipedia is turning this runner away, the next slot gets a new one
-            [ "$rc" = 3 ] && exit 0
+            [ "$rc" = 3 ] && break
             if python pipeline/relay.py busy; then
               # follows the live matches until the next full pass
               python pipeline/watch.py 480 || sleep 120
@@ -65,3 +65,5 @@ jobs:
               sleep 600
             fi
           done
+          # red when a read came back short; what was missing stayed on the board all along
+          python pipeline/guard.py report
