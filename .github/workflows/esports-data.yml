@@ -4,6 +4,9 @@ name: Esports data
 # The database is taken from its online copy, and a run only counts when every table matches it afterwards.
 # Logs are public, so the steps say done or failed and nothing else.
 on:
+  schedule:
+    - cron: "47 3 * * *"
+    - cron: "17 7 * * *"
   workflow_dispatch:
 
 permissions:

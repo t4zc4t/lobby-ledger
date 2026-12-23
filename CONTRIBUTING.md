@@ -116,7 +116,7 @@ Workflows
 - Update: once a night with two backup slots, the full read of events, teams and players.
 - Careers: once a night, player results pages. Shares the Update queue.
 - Rankings: every three hours, official rankings, then the pages and pictures that show them. A build is only started when a picture changed.
-- Esports data: once a day after the others, brings the database up to date. Its steps only say done or failed.
+- Esports data: once a day after the others (03:47 UTC, 07:17 as a backup), brings the database up to date. Its steps only say done or failed.
 - Rules check: compares the shared part of this file with site-starter's copy.
 
 Secrets
@@ -136,4 +136,4 @@ Running it
 - 2026-12-21: Made from site-starter to run the data jobs in the open while the data repo stays private.
 - 2026-12-22: Rankings also redraws pictures whose numbers changed, and Careers reads 120 pages a night, so nothing shown falls behind.
 - 2026-12-22: Phone menu made a rule for every site, rows of header links were getting cut off on phones. Worded the same in every repo.
-- 2026-12-23: Esports data added, the database updates by itself. Its schedule goes on after a hand-started run passes.
+- 2026-12-23: Esports data added, the database updates by itself.
