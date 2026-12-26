@@ -24,6 +24,7 @@ Stop and ask me before going on. That covers a failing build, test or workflow, 
 - Commit messages are a few plain words starting with a capital letter, like "Add rankings page". No prefixes like feat: or fix:, no full stop, no body. A commit that only changes the look is "Minor UI patches".
 - Commits are authored as Foraxsys with the account's noreply address. No co-author lines, tool names, session links or generated-by footers anywhere: commits, PRs, code, comments or the built site.
 - Read the commit message and the diff back before every push.
+- After fixing anything that runs by itself (a scheduled job, a workflow, a timer), run it by hand once straight away, watch it to the end and check what it wrote. Never wait for its next turn to find out.
 - Keep libraries, actions and runtimes on their latest versions and check for known vulnerabilities.
 - Images and charts carry no embedded generator metadata.
 
@@ -137,3 +138,4 @@ Running it
 - 2026-12-22: Rankings also redraws pictures whose numbers changed, and Careers reads 120 pages a night, so nothing shown falls behind.
 - 2026-12-22: Phone menu made a rule for every site, rows of header links were getting cut off on phones. Worded the same in every repo.
 - 2026-12-23: Esports data added, the database updates by itself.
+- 2026-12-27: A job that runs by itself gets run by hand once right after a fix, made a rule for every repo, waiting for the next turn leaves a bad fix standing for hours.
