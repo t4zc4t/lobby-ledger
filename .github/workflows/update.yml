@@ -4,11 +4,15 @@ name: Update
 # so a run with tournament and team copies takes about 30 minutes.
 # Once a day at night. GitHub skips scheduled starts now and then, so there are
 # backup slots that do nothing if today's run already landed. The live feed doesn't wait on this.
+# The daytime slots, and any that comes after today's run, only go on when there's a new move in the log.
 on:
   schedule:
     - cron: "17 21 * * *"
     - cron: "47 23 * * *"
     - cron: "17 2 * * *"
+    - cron: "47 6 * * *"
+    - cron: "17 11 * * *"
+    - cron: "17 16 * * *"
   workflow_dispatch:
 
 env:
@@ -31,12 +35,14 @@ jobs:
         with:
           repository: ${{ secrets.DATA_REPO }}
           token: ${{ secrets.DATA_TOKEN }}
-          fetch-depth: 50
+          fetch-depth: 300
       - name: Skip if today's run already landed
         id: done
         if: github.event_name == 'schedule'
         run: |
-          if [ -n "$(git log -1 --since='20 hours ago' --grep='^Data update$' --format=%H)" ]; then
+          last=$(git log -1 --since='20 hours ago' --grep='^Data update$' --format=%ct)
+          [ -z "$last" ] && exit 0
+          if [ $(( $(date +%s) - last )) -lt 14400 ] || [ "$(LP_TRIES=2 python3 pipeline/changes.py moves "$last" | tail -1)" != yes ]; then
             echo "skip=1" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
