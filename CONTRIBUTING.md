@@ -110,7 +110,7 @@ lobby-ledger runs scheduled reads of public match data on GitHub's runners. It h
 A run checks out the data repo with DATA_TOKEN, runs its scripts, commits the files back to it and hands live results to the feed with a signed push.
 
 Folders
-- .github/workflows: the five data jobs and the rules check.
+- .github/workflows: the six data jobs and the rules check.
 
 Workflows
 - Matches: every two hours, keeps refreshing the match list for most of six hours, every 2 minutes while a tracked match is on.
@@ -118,10 +118,11 @@ Workflows
 - Careers: once a night, player results pages. Shares the Update queue.
 - Rankings: every three hours, official rankings, then the pages and pictures that show them. A build is only started when a picture changed.
 - Esports data: once a day after the others (03:47 UTC, 07:17 as a backup), brings the database up to date. Its steps only say done or failed.
+- Backup: once a day (09:23 UTC, 13:41 as a backup), packs a copy of the data and hands it to a keeper outside GitHub. Its key can only add a copy, never read or delete one. Runs only while the variable BACKUP_ON is true too. The copy is never kept as an artifact here.
 - Rules check: compares the shared part of this file with site-starter's copy.
 
 Secrets
-- DATA_REPO and DATA_TOKEN (contents read and write on the data repo only), CRAWLER_AGENT, FEED_PUSH_URL, FEED_PUSH_KEY, PANDASCORE_TOKEN, D1_KEY (edits D1 databases only, ends 23 December 2027).
+- DATA_REPO and DATA_TOKEN (contents read and write on the data repo only), CRAWLER_AGENT, FEED_PUSH_URL, FEED_PUSH_KEY, PANDASCORE_TOKEN, D1_KEY (edits D1 databases only, ends 23 December 2027), COPY_URL and COPY_KEY (the keeper's address and key, for Backup).
 
 Running it
 - Nothing to run here. Start a job from the Actions tab, or let the feed start Matches.
@@ -139,3 +140,4 @@ Running it
 - 2026-12-22: Phone menu made a rule for every site, rows of header links were getting cut off on phones. Worded the same in every repo.
 - 2026-12-23: Esports data added, the database updates by itself.
 - 2026-12-27: A job that runs by itself gets run by hand once right after a fix, made a rule for every repo, waiting for the next turn leaves a bad fix standing for hours.
+- 2026-12-28: Backup added, one copy of the data a day goes outside GitHub.

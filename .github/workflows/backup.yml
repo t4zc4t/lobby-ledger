@@ -1,0 +1,53 @@
+name: Backup
+
+# One copy a day of the data, handed to a keeper outside GitHub that takes a copy and gives nothing back.
+# The second slot only counts when the first didn't run or failed.
+# Logs are public, so the steps say done or failed and nothing else, and the copy is never kept as an artifact.
+on:
+  schedule:
+    - cron: "23 9 * * *"
+    - cron: "41 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    if: vars.READER_ON == 'true' && vars.BACKUP_ON == 'true'
+    timeout-minutes: 15
+    steps:
+      - name: Skip if today's copy is saved
+        id: done
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/backup.yml/runs?status=success&created=>=$(date -u +%F)" --jq .total_count)
+          if [ "$n" -gt 0 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.done.outputs.skip != '1'
+        with:
+          repository: ${{ secrets.DATA_REPO }}
+          token: ${{ secrets.DATA_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.done.outputs.skip != '1'
+        with:
+          python-version: "3.14"
+      - name: Pack the copy
+        if: steps.done.outputs.skip != '1'
+        run: python backup/backup.py make "$RUNNER_TEMP/copy.tar.gz"
+        env:
+          D1_KEY: ${{ secrets.D1_KEY }}
+      - name: Hand it over
+        if: steps.done.outputs.skip != '1'
+        run: python backup/backup.py send "$RUNNER_TEMP/copy.tar.gz"
+        env:
+          COPY_URL: ${{ secrets.COPY_URL }}
+          COPY_KEY: ${{ secrets.COPY_KEY }}
