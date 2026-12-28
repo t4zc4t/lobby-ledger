@@ -114,10 +114,10 @@ Folders
 
 Workflows
 - Matches: every two hours, keeps refreshing the match list for most of six hours, every 2 minutes while a tracked match is on.
-- Update: once a night with two backup slots, the full read of events, teams and players.
+- Update: once a night with two backup slots, the full read of events, teams and players. Starts Esports data when it's done.
 - Careers: once a night, player results pages. Shares the Update queue.
 - Rankings: every three hours, official rankings, then the pages and pictures that show them. A build is only started when a picture changed.
-- Esports data: once a day after the others (03:47 UTC, 07:17 as a backup), brings the database up to date. Its steps only say done or failed.
+- Esports data: after every full Update, and once a day after the others (03:47 UTC, 07:17 as a backup), brings the database up to date. Start it by hand after an event was added by hand. It warns when an event waits for a word. Its steps only say done or failed.
 - Backup: once a day (09:23 UTC, 13:41 as a backup), packs a copy of the data and hands it to a keeper outside GitHub. Its key can only add a copy, never read or delete one. Runs only while the variable BACKUP_ON is true too. The copy is never kept as an artifact here.
 - Rules check: compares the shared part of this file with site-starter's copy.
 
@@ -141,3 +141,4 @@ Running it
 - 2026-12-23: Esports data added, the database updates by itself.
 - 2026-12-27: A job that runs by itself gets run by hand once right after a fix, made a rule for every repo, waiting for the next turn leaves a bad fix standing for hours.
 - 2026-12-28: Backup added, one copy of the data a day goes outside GitHub.
+- 2026-12-28: Update starts Esports data at its end, so a new event has its place in the database the same hour.

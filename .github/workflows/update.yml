@@ -20,6 +20,7 @@ env:
 
 permissions:
   contents: read
+  actions: write # only to start Esports data at the end
 
 concurrency:
   group: update
@@ -77,3 +78,8 @@ jobs:
             exit 0
           fi
           pipeline/push.sh "Data update" "${changed[@]}"
+      - name: Start Esports data, so new events get their place in the database
+        if: steps.done.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run esports-data.yml -R "$GITHUB_REPOSITORY"
