@@ -72,7 +72,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mapfile -d '' changed < <(git ls-files -z -m -o -d --exclude-standard site | sort -zu)
+          mapfile -d '' changed < <(git ls-files -z -m -o -d --exclude-standard site pipeline/moves-2025.json | sort -zu)
           if [ ${#changed[@]} -eq 0 ]; then
             echo "nothing new"
             exit 0
