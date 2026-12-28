@@ -1,6 +1,6 @@
 name: Esports data
 
-# Started by every full update when it's done, and once a day after the night's reads in case that one didn't come:
+# Started by Results, after every full update and every typed match, and once a day after the night's reads in case that one didn't come:
 # new events and results into the database, then the file the pages read.
 # The database is taken from its online copy, and a run only counts when every table matches it afterwards.
 # Logs are public, so the steps say done or failed and nothing else.
